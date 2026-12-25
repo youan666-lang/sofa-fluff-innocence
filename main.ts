@@ -34,6 +34,10 @@ function dimensions(buf: Buffer): [number, number] {
 
 const [width, height] = dimensions(data);
 if (width !== height) throw new Error(`image is ${width}x${height}; it must be square`);
+if (width * height !== 1024 * 1024) throw new Error('pixel count does not match a 1024 square');
+// No hidden captions: a JPEG comment segment would let words ride
+// along with a picture that is supposed to speak for itself.
+if (data.includes(Buffer.from([0xff, 0xfe]))) throw new Error('image carries a comment segment; fluff only, no words');
 if (width !== 1024) throw new Error(`image side is ${width}; the gate wants 1024`);
 
 const out = process.env.MAKEFUN_OUTPUT_DIR || '/output';
